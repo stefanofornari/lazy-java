@@ -10,7 +10,7 @@ Functional domains:
 - **Annotation-processing integration (module build)**: Maven compiler configuration runs `ste.lazyjava.processor.£Processor` (from `lazyjava-annotation`) and includes generated annotation sources during build.
 - **Build-time weaving integration (module build)**: Maven build wires `lazyjava-maven-plugin` (goal `weave`, as used by the module/parent configuration) for ByteBuddy-based instrumentation in the LazyJava workflow.
 - **Logging (`ste.lazyjava.logging.FileLogHandler`)**: a JUL file handler configured entirely from `logging.properties`, with `${...}` tokens (system folders, system properties, environment) in its pattern; see [logging/scope.md](logging/scope.md).
-- **DotEnv (`ste.lazyjava.dotenv.DotEnv`)**: unified, read-only, namespaced access to system properties, environment variables and `.env` files; see [dotenv/scope.md](dotenv/scope.md).
+- **DotEnv (`ste.lazyjava.dotenv.DotEnv`)**: an interface (`DotEnv`) and a base class (`DefaultDotEnv`) to read and write values from system properties, environment variables and `.env` files; see [dotenv/scope.md](dotenv/scope.md).
 - **Verification/tests**: JUnit 5 + AssertJ tests for module behavior (currently `SafeTest`).
 
 ## In-Scope Capabilities

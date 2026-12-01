@@ -2,48 +2,50 @@
 **Version:** 0.1.0
 
 ## Overall Description
-`ste.lazyjava.dotenv.DotEnv` gives an application one unified, read-only access to its configuration,
-wherever it is defined: system properties, environment variables and `.env` files. It is limited to the
-namespaces it is created with, so code that is handed an instance can read only the names the owner
-of the instance decided to expose.
+`ste.lazyjava.dotenv.DotEnv` is an interface to read and write configuration values wherever they are
+defined: system properties, environment variables and `.env` files. `ste.lazyjava.dotenv.DefaultDotEnv`
+is the base working class that implements it. An application that needs more (a fixed prefix, a single
+shared instance, special permissions) extends the base class; the library itself knows nothing about any
+application.
 
 Decisions taken while scoping:
-* **Name and package**: `ste.lazyjava.dotenv.DotEnv`; code stays Java 11 compatible like the rest of the module.
-* **Allowed namespaces are given to the constructor** (one or more, e.g. `new DotEnv("uzzo.tools")`). The class has no namespace of its own and knows nothing about any application.
-* **A name is the full name, written as a property**: `get("uzzo.tools.api_key")`. The same name is looked for as the environment variable and `.env` entry `UZZO_TOOLS_API_KEY` (upper case, dots become underscores). A name that is not inside an allowed namespace is refused with an `IllegalArgumentException` that names it; it is never looked up.
+* **Interface plus base class**: `DotEnv` (interface) and `DefaultDotEnv` (working implementation), package `ste.lazyjava.dotenv`; code stays Java 11 compatible like the rest of the module.
+* **Names are written as properties** (`api.key`) and are looked for as is. The same name is looked for as the environment variable and `.env` entry in its environment form (upper case, dots become underscores: `API_KEY`).
 * **Precedence** (what is given on the command line wins; the first source that has the name is used):
-  1. the system property (`-Duzzo.tools.api_key=...`)
-  2. the `.env` file named by `-Dlazyjava.dotenv=<file>`
-  3. the environment variable
-  4. `./.env`
-  5. `config/.env`
+  1. a value set on the instance with `set` (see below)
+  2. the system property (`-Dapi.key=...`)
+  3. the `.env` file named by `-Dlazyjava.dotenv=<file>`
+  4. the environment variable
+  5. `./.env`
+  6. `config/.env`
+* **Read and write**: `get(name)` returns an `Optional<String>`, `get(name, default)` the default when no source has the name, `set(name, value)` keeps a value on the instance. Values are kept in memory only: nothing is written to the environment, the properties or any file, and a new instance does not see them.
 * **Files are read once, when the instance is created**; changes need a new instance (a restart for an application).
 * **Missing files**: `./.env` and `config/.env` are ignored when absent; a file named by `-Dlazyjava.dotenv` that does not exist makes the constructor throw, so a wrong path is never silently ignored.
-* **Values the instance can give back**: `get(name)` returns an `Optional<String>` (empty when no source has the name); `get(name, default)` returns the default instead.
-* **The instance can be handed to code that is not allowed to read properties or the environment** (e.g. code running under a `SecurityManager` that denies it): the instance reads the properties, the environment and the files on behalf of its creator, with the permissions the creator had when the instance was created. An instance created by code that cannot read them therefore cannot read them either, and a caller cannot widen the namespaces of an existing instance.
+* **Extension is the way to restrict and to grant**: the base class does not restrict names, does not use `doPrivileged` and has no prefix. Its read and write operations can be overridden, so a subclass can enforce a prefix, hand out a single shared instance, or read on behalf of a trusted owner. Those are the subclass's decisions and are not part of this scope.
 * **Minimal `.env` syntax**: `NAME=value` lines, `#` comments and blank lines, an optional leading `export `, and one pair of single or double quotes around the value is removed. No variable expansion, no multi-line values.
 
 ## In-Scope Capabilities
 * **Lookup**:
-  - [ ] `DotEnv` is created with one or more allowed namespaces
-  - [ ] `get(name)` and `get(name, default)` return the value from the first source that has the name, in the precedence above
+  - [ ] `DotEnv` interface with `get(name)`, `get(name, default)` and `set(name, value)`; `DefaultDotEnv` is the implementation
+  - [ ] `get` returns the value from the first source that has the name, in the precedence above
   - [ ] A property name maps to its environment/`.env` form (upper case, dots become underscores)
-  - [ ] A name outside the allowed namespaces is refused with an `IllegalArgumentException` and never looked up
+  - [ ] `set` keeps the value on the instance only and takes precedence over every other source
 * **`.env` files**:
   - [ ] `./.env`, `config/.env` and the file named by `-Dlazyjava.dotenv` are read when the instance is created
   - [ ] Absent default files are ignored; an absent `-Dlazyjava.dotenv` file makes the constructor throw
   - [ ] The minimal syntax above is parsed; a line that is not valid is reported with its file and line number and does not stop the others
-* **Use under a restricted caller**:
-  - [ ] Reads are done with the permissions of the creator of the instance, not of the caller
+* **Extension**:
+  - [ ] `DefaultDotEnv` can be extended: its read and write operations can be overridden, and its constructor can be called from a subclass
 * **Build & documentation**:
-  - [ ] The sources, the precedence, the namespace rule and the permission behaviour are documented in the class Javadoc and in the docs of the module
+  - [ ] The sources, the precedence, `set` and how to extend the class are documented in the class Javadoc and in the docs of the module
   - [ ] JUnit 5 + AssertJ tests for each capability above
 
 ## Out-of-Scope / Future Enhancements
-* Writing or changing values, reloading files while running, watching files for changes
+* Reloading files while running, watching files for changes
 * Variable expansion (`${OTHER}`), multi-line values, `.env` features beyond the minimal syntax above
 * Using `DotEnv` to resolve the `${...}` tokens of `FileLogHandler` (to be scoped with logging if wanted)
-* Any application-specific namespace or file name: the owner of the instance decides them
+* Prefixes, namespaces, permissions and single shared instances: they belong to the subclass of the application
+* Persisting values (writing to a `.env` file, the environment or the properties)
 * Secrets handling (encryption, masking in logs)
 
 ## Technical Context & Infrastructure
@@ -60,5 +62,5 @@ Decisions taken while scoping:
 - configuration
 - environment-variables
 - system-properties
-- namespace
+- interface
 - lazyjava-core
