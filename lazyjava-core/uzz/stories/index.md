@@ -31,6 +31,14 @@
 | logging/US-000015 | Report a Log File Failure Through JUL and Keep Logging Elsewhere | WIP |
 | logging/US-000016 | Document the File Log Handler | WIP |
 
+## dotenv
+
+| id | title | status |
+|---|---|---|
+| dotenv/US-000017 | Read a Configuration Value from Properties or the Environment | TODO |
+| dotenv/US-000018 | Read Configuration Values from .env Files | TODO |
+| dotenv/US-000019 | Extend DefaultDotEnv to Restrict What It Exposes | TODO |
+
 ### Keywords
 - stories
 - index

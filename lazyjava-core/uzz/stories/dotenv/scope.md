@@ -4,8 +4,8 @@
 ## Overall Description
 `ste.lazyjava.dotenv.DotEnv` is an interface to read configuration values wherever they are
 defined: system properties, environment variables and `.env` files. `ste.lazyjava.dotenv.DefaultDotEnv`
-is the base working class that implements it. An application that needs more (a fixed prefix, a single
-shared instance, special permissions) extends the base class; the library itself knows nothing about any
+is the base working class that implements it. An application that needs more (a fixed prefix, a limited set of
+names) extends the base class; the library itself knows nothing about any
 application.
 
 Decisions taken while scoping:
@@ -18,9 +18,9 @@ Decisions taken while scoping:
   4. `./.env`
   5. `config/.env`
 * **Read only**: `get(name)` returns an `Optional<String>`, `get(name, default)` the default when no source has the name. There is no write access: nothing can change a value, on the instance or in the sources.
-* **Files are read once, when the instance is created**; changes need a new instance (a restart for an application).
+* **Everything is read once, when the instance is created**: properties, environment and files are a snapshot, so `get` does not touch the system and needs no permission; changes need a new instance (a restart for an application).
 * **Missing files**: `./.env` and `config/.env` are ignored when absent; a file named by `-Dlazyjava.dotenv` that does not exist makes the constructor throw, so a wrong path is never silently ignored.
-* **Extension is the way to restrict and to grant**: the base class does not restrict names, does not use `doPrivileged` and has no prefix. Its read operations can be overridden, so a subclass can enforce a prefix, hand out a single shared instance, or read on behalf of a trusted owner. Those are the subclass's decisions and are not part of this scope.
+* **Extension is the way to restrict**: the base class does not restrict names, does not use `doPrivileged` and has no prefix. A subclass can decide which names are kept in the snapshot and how a requested name is looked up, so it can enforce a prefix. Prefixes, permissions and single instances are the subclass's decisions and are not part of this scope.
 * **Parsing is left to [dotenv-java](https://github.com/cdimascio/dotenv-java)** (`io.github.cdimascio:dotenv-java`, no dependencies, Java 11): one instance per file, used only for the values declared in the file. `DefaultDotEnv` adds what the library does not have: the system property source, the order of the sources, the `-Dlazyjava.dotenv` file and `config/.env`. The syntax of a `.env` file is the one of the library.
 
 ## In-Scope Capabilities
@@ -28,12 +28,13 @@ Decisions taken while scoping:
   - [ ] `DotEnv` interface with `get(name)` and `get(name, default)`; `DefaultDotEnv` is the implementation
   - [ ] `get` returns the value from the first source that has the name, in the precedence above
   - [ ] A property name maps to its environment/`.env` form (upper case, dots become underscores)
+  - [ ] Properties, environment and files are read once, when the instance is created; `get` does not touch the system
 * **`.env` files**:
   - [ ] `./.env`, `config/.env` and the file named by `-Dlazyjava.dotenv` are read when the instance is created
   - [ ] Absent default files are ignored; an absent `-Dlazyjava.dotenv` file makes the constructor throw
   - [ ] The files are parsed with dotenv-java and only the values they declare are used (not the environment it also exposes)
 * **Extension**:
-  - [ ] `DefaultDotEnv` can be extended: its read operations can be overridden, and its constructor can be called from a subclass
+  - [ ] `DefaultDotEnv` can be extended: a subclass decides which names are kept in the snapshot and how a requested name is looked up
 * **Build & documentation**:
   - [ ] `io.github.cdimascio:dotenv-java` added as a dependency of `lazyjava-core`; code stays Java 11 compatible
   - [ ] The sources, the precedence, how to extend the class are documented in the class Javadoc and in the docs of the module
