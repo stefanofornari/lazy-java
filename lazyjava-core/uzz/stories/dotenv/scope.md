@@ -21,7 +21,7 @@ Decisions taken while scoping:
 * **Files are read once, when the instance is created**; changes need a new instance (a restart for an application).
 * **Missing files**: `./.env` and `config/.env` are ignored when absent; a file named by `-Dlazyjava.dotenv` that does not exist makes the constructor throw, so a wrong path is never silently ignored.
 * **Extension is the way to restrict and to grant**: the base class does not restrict names, does not use `doPrivileged` and has no prefix. Its read operations can be overridden, so a subclass can enforce a prefix, hand out a single shared instance, or read on behalf of a trusted owner. Those are the subclass's decisions and are not part of this scope.
-* **Minimal `.env` syntax**: `NAME=value` lines, `#` comments and blank lines, an optional leading `export `, and one pair of single or double quotes around the value is removed. No variable expansion, no multi-line values.
+* **Parsing is left to [dotenv-java](https://github.com/cdimascio/dotenv-java)** (`io.github.cdimascio:dotenv-java`, no dependencies, Java 11): one instance per file, used only for the values declared in the file. `DefaultDotEnv` adds what the library does not have: the system property source, the order of the sources, the `-Dlazyjava.dotenv` file and `config/.env`. The syntax of a `.env` file is the one of the library.
 
 ## In-Scope Capabilities
 * **Lookup**:
@@ -31,23 +31,25 @@ Decisions taken while scoping:
 * **`.env` files**:
   - [ ] `./.env`, `config/.env` and the file named by `-Dlazyjava.dotenv` are read when the instance is created
   - [ ] Absent default files are ignored; an absent `-Dlazyjava.dotenv` file makes the constructor throw
-  - [ ] The minimal syntax above is parsed; a line that is not valid is reported with its file and line number and does not stop the others
+  - [ ] The files are parsed with dotenv-java and only the values they declare are used (not the environment it also exposes)
 * **Extension**:
   - [ ] `DefaultDotEnv` can be extended: its read operations can be overridden, and its constructor can be called from a subclass
 * **Build & documentation**:
+  - [ ] `io.github.cdimascio:dotenv-java` added as a dependency of `lazyjava-core`; code stays Java 11 compatible
   - [ ] The sources, the precedence, how to extend the class are documented in the class Javadoc and in the docs of the module
   - [ ] JUnit 5 + AssertJ tests for each capability above
 
 ## Out-of-Scope / Future Enhancements
 * Reloading files while running, watching files for changes
-* Variable expansion (`${OTHER}`), multi-line values, `.env` features beyond the minimal syntax above
+* Variable expansion (`${OTHER}`) and any `.env` syntax beyond what dotenv-java supports
+* Reporting the line of an invalid entry (the library skips or throws as a whole)
 * Using `DotEnv` to resolve the `${...}` tokens of `FileLogHandler` (to be scoped with logging if wanted)
 * Prefixes, namespaces, permissions and single shared instances: they belong to the subclass of the application
 * Write access of any kind (setting values, persisting them to a `.env` file, the environment or the properties); not needed, so dropped
 * Secrets handling (encryption, masking in logs)
 
 ## Technical Context & Infrastructure
-* **Development Toolchain**: Java 11 (module source/target) + Maven; JUnit 5, AssertJ; no new runtime dependency
+* **Development Toolchain**: Java 11 (module source/target) + Maven; JUnit 5, AssertJ; `io.github.cdimascio:dotenv-java` 3.2.0 (parser)
 * **Target Systems/Platforms**: JVM library on the classpath; every platform supported by the JDK
 * **Project Reference Docs**:
   - Project Overview: `lazyjava-core/uzz/project/overview.md`
@@ -61,4 +63,5 @@ Decisions taken while scoping:
 - environment-variables
 - system-properties
 - interface
+- dotenv-java
 - lazyjava-core
