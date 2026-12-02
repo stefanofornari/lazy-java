@@ -5,20 +5,20 @@
     <parent>
         <groupId>com.github.stefanofornari</groupId>
         <artifactId>lazyjava-parent</artifactId>
-        <version>0.0.2</version>
+        <version>0.0.3-SNAPSHOT</version>
     </parent>
 
     <artifactId>lazyjava-maven-plugin</artifactId>
     <packaging>maven-plugin</packaging>
     <name>LazyJava Maven Plugin</name>
-    <version>0.0.1</version>
+    <version>0.0.2-SNAPSHOT</version>
 
     <dependencies>
         <!-- Internal Modules -->
         <dependency>
             <groupId>com.github.stefanofornari</groupId>
             <artifactId>lazyjava-annotation</artifactId>
-            <version>0.0.1</version>
+            <version>0.0.2-SNAPSHOT</version>
         </dependency>
 
         <!-- Maven Plugin APIs -->
@@ -88,6 +88,6 @@
         <connection>scm:git:https://github.com/stefanofornari/lazy-java.git</connection>
         <developerConnection>scm:git:git@github.com:stefanofornari/lazy-java.git</developerConnection>
         <url>https://github.com/stefanofornari/lazy-java</url>
-        <tag>lazyjava-0.0.2_0.0.1_0.0.3_0.0.1_0.0.1</tag>
+        <tag>lazyjava-maven-plugin-0.0.1</tag>
     </scm>
 </project>
