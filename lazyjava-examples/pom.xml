@@ -5,11 +5,10 @@
     <parent>
         <groupId>com.github.stefanofornari</groupId>
         <artifactId>lazyjava-parent</artifactId>
-        <version>0.0.3-SNAPSHOT</version>
+        <version>0.0.2</version>
     </parent>
 
     <artifactId>lazyjava-examples</artifactId>
-  <version>0.0.2-SNAPSHOT</version>
     <packaging>jar</packaging>
     <name>LazyJava Examples</name>
 
@@ -17,7 +16,7 @@
         <dependency>
             <groupId>com.github.stefanofornari</groupId>
             <artifactId>lazyjava-annotation</artifactId>
-            <version>0.0.2-SNAPSHOT</version>
+            <version>0.0.1</version>
         </dependency>
 
         <dependency>
