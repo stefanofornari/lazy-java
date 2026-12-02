@@ -9,7 +9,7 @@
     </parent>
 
     <artifactId>lazyjava-annotation</artifactId>
-    <version>0.0.2-SNAPSHOT</version>
+    <version>0.0.1</version>
     <packaging>jar</packaging>
     <name>LazyJava Annotation Processor</name>
 
@@ -102,6 +102,6 @@
         <connection>scm:git:https://github.com/stefanofornari/lazy-java.git</connection>
         <developerConnection>scm:git:git@github.com:stefanofornari/lazy-java.git</developerConnection>
         <url>https://github.com/stefanofornari/lazy-java</url>
-        <tag>lazyjava-annotation-0.0.1</tag>
+        <tag>lazyjava-0.0.2_0.0.1_0.0.3_0.0.1_0.0.1</tag>
     </scm>
 </project>
