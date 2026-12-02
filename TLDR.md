@@ -1,6 +1,6 @@
 # LazyJava
 
-> LazyJava (Apache-2.0, author Stefano Fornari, repository https://github.com/stefanofornari/lazy-java, group id `com.github.stefanofornari`) is a collection of small Java utilities that make tedious things easier: less boilerplate, safer code. Today: (1) argument validation by annotation (`@NonNull`, `@NonBlank`, `@NonEmpty`) instead of hand-written `if (x == null) throw ...`, woven in at build time by a Maven plugin (ByteBuddy); (2) the class annotation `@£`, which adds easier ways to work with a class (today a static factory per public constructor, via an annotation processor; more class-level facilities will follow); (3) `Safe`, default methods for writing safer code that acts only if an expression is or is not null; (4) `FileLogHandler`, a `java.util.logging` file handler configured entirely from `logging.properties` to put the log in system-defined folders. The collection grows by adding utilities that remove a recurring chore.
+> LazyJava (Apache-2.0, author Stefano Fornari, repository https://github.com/stefanofornari/lazy-java, group id `com.github.stefanofornari`) is a collection of small Java utilities that make tedious things easier: less boilerplate, safer code. Today: (1) argument validation by annotation (`@NonNull`, `@NonBlank`, `@NonEmpty`) instead of hand-written `if (x == null) throw ...`, woven in at build time by a Maven plugin (ByteBuddy); (2) the class annotation `@£`, which adds easier ways to work with a class (today a static factory per public constructor, via an annotation processor; more class-level facilities will follow); (3) `Safe`, default methods for writing safer code that acts only if an expression is or is not null; (4) `FileLogHandler`, a `java.util.logging` file handler configured entirely from `logging.properties` to put the log in system-defined folders; (5) `DotEnv`, read-only configuration lookup across system properties, environment variables, and `.env` files. The collection grows by adding utilities that remove a recurring chore.
 
 This file is a short summary for quick readers, LLMs and tools. Keep it in sync with the code; the code, tests and `docs/` are authoritative. Human documentation: https://stefanofornari.github.io/lazy-java/ (sources in `docs/`).
 
@@ -10,7 +10,7 @@ This file is a short summary for quick readers, LLMs and tools. Keep it in sync 
 |---|---|---|
 | `lazyjava-annotation` | Annotations `@£`, `@LClass`, `@NonNull`, `@NonBlank`, `@NonEmpty`, the interface `LazyJava`, the annotation processor `ste.lazyjava.processor.£Processor` (registered with AutoService) and the ByteBuddy advice used for weaving | processor declares source 21 |
 | `lazyjava-maven-plugin` | Maven plugin, goal `weave` (default phase `process-classes`) that instruments the compiled classes (and test classes, if any) | 21 |
-| `lazyjava-core` | Runtime utilities: `ste.lazyjava.safe.Safe`, `ste.lazyjava.logging.FileLogHandler`. It also builds with the processor and the plugin | 11 (module overrides the parent's 21) |
+| `lazyjava-core` | Runtime utilities: `ste.lazyjava.safe.Safe`, `ste.lazyjava.logging.FileLogHandler`, `ste.lazyjava.dotenv.DotEnv` and `DefaultDotEnv`. It also builds with the processor and the plugin | 11 (module overrides the parent's 21) |
 | `lazyjava-examples` | Sample project: `User`, `Person`, `CollectionExample` and a test (`AllTest`); not published | 21 |
 
 Repository requirements stated in the README: Java 21+, Maven 3.6+. The parent POM is `lazyjava-parent`. Releases go to Maven Central (central-publishing plugin, GPG signing).
@@ -67,6 +67,14 @@ ste.lazyjava.logging.FileLogHandler.count       = 3
 - If the file cannot be created the constructor throws `IOException`; the `LogManager` reports it and the other handlers keep working. No fallback folder.
 - Only the logger levels are left to code. Full page: `docs/logging.md`.
 
+## 5. `ste.lazyjava.dotenv.DotEnv` / `DefaultDotEnv` (`lazyjava-core`)
+
+`DotEnv` offers `Optional<String> get(String)` and `get(String, defaultValue)`. `DefaultDotEnv` snapshots configuration when constructed; lookups do not reread sources. Use property-style names (`api.key`), which map to `API_KEY` in environment variables and dotenv files.
+
+Precedence, highest first: system property; file named by `-Dlazyjava.dotenv=<file>`; environment variable; `./.env`; `config/.env`. The default files are optional; a configured named file that is missing or not a regular file causes construction to fail. Dotenv file syntax is provided by `dotenv-java`, and only entries declared in the file are used.
+
+Subclasses can filter which property-style names are kept in the snapshot and override lookup (for example to enforce a prefix). The base class adds no prefix or namespace. Full page: `docs/dotenv.md`.
+
 ## Conventions
 
 - Tests: JUnit 5 + AssertJ in BDD style (`then(...)`), test names in snake_case describing behaviour; new behaviour starts with a failing test.
@@ -75,8 +83,8 @@ ste.lazyjava.logging.FileLogHandler.count       = 3
 
 ## Where to look
 
-- `lazyjava-core/src/main/java/ste/lazyjava/safe/Safe.java`, `.../logging/FileLogHandler.java` and their tests.
+- `lazyjava-core/src/main/java/ste/lazyjava/safe/Safe.java`, `.../logging/FileLogHandler.java`, `.../dotenv/DefaultDotEnv.java` and their tests.
 - `lazyjava-annotation/src/main/java/ste/lazyjava/processor/£Processor.java` and `.../bytecode/`.
 - `lazyjava-maven-plugin/src/main/java/ste/lazyjava/maven/LazyJavaMojo.java`.
 - `lazyjava-examples/` for end-to-end usage.
-- `docs/` (GitHub Pages): `getting-started.md`, `requirements.md`, `modules.md`, `logging.md`.
+- `docs/` (GitHub Pages): `getting-started.md`, `requirements.md`, `modules.md`, `logging.md`, `dotenv.md`.

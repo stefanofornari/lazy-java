@@ -94,8 +94,33 @@ public class UserService {
 | `@NonBlank` | parameter | value is `null` or blank |
 | `@NonEmpty` | parameter | value is `null` or empty |
 
+## 5. Read application configuration
+
+Add `lazyjava-core` to use `DotEnv`:
+
+```xml
+<dependency>
+    <groupId>com.github.stefanofornari</groupId>
+    <artifactId>lazyjava-core</artifactId>
+    <version><!-- use the LazyJava version for your project --></version>
+</dependency>
+```
+
+`DefaultDotEnv` reads a snapshot of configuration sources, and `get` returns an `Optional` when a setting is absent:
+
+```java
+import ste.lazyjava.dotenv.DefaultDotEnv;
+import ste.lazyjava.dotenv.DotEnv;
+
+DotEnv config = new DefaultDotEnv();
+String apiKey = config.get("api.key", ""); // checks system properties, dotenv files, and environment
+```
+
+The source precedence, `.env` file locations, name mapping, and extension options are described in [DotEnv](dotenv.md).
+
 ## Next
 
 - Review [Requirements and compatibility](requirements.md).
 - See [Modules](modules.md) for module responsibilities.
 - Configure logging to a rolling file with [File log handler](logging.md).
+- Read configuration from properties, environment variables, and `.env` files with [DotEnv](dotenv.md).
