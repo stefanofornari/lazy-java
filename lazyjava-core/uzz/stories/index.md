@@ -35,9 +35,9 @@
 
 | id | title | status |
 |---|---|---|
-| dotenv/US-000017 | Read a Configuration Value from Properties or the Environment | TODO |
-| dotenv/US-000018 | Read Configuration Values from .env Files | TODO |
-| dotenv/US-000019 | Extend DefaultDotEnv to Restrict What It Exposes | TODO |
+| dotenv/US-000017 | Read a Configuration Value from Properties or the Environment | DONE |
+| dotenv/US-000018 | Read Configuration Values from .env Files | DONE |
+| dotenv/US-000019 | Extend DefaultDotEnv to Restrict What It Exposes | DONE |
 
 ### Keywords
 - stories
